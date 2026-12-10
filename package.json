@@ -1,0 +1,19 @@
+{
+  "name": "eliminator-arena-3d",
+  "version": "1.0.0",
+  "description": "Heartbreaker Arena 3D - Multiplayer 3D fighting game featuring Eliminator, Arnav, and Frostyy battling to win the hearts of Moon, Suzu, Biryani, and Oreo.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "build": "node scripts/copy-vendor.js",
+    "postinstall": "node scripts/copy-vendor.js",
+    "start": "node server/index.js",
+    "test": "node tests/simEngine.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "peerjs": "^1.5.5",
+    "socket.io": "^4.8.1",
+    "three": "^0.174.0"
+  }
+}

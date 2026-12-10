@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heartbreaker Arena 3D — Eliminator vs Arnav vs Frostyy</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="arena-container"></div>
+  <div id="floating-text-layer"></div>
+
+  <!-- MAIN MENU / LOBBY OVERLAY -->
+  <div id="menu-overlay" class="overlay">
+    <div class="menu-shell">
+      <header class="hero-header">
+        <div class="badge-row">
+          <span class="pill moon">🌙 Moon</span>
+          <span class="pill suzu">🔔 Suzu</span>
+          <span class="pill biryani">👑 Biryani</span>
+          <span class="pill oreo">✨ Oreo</span>
+        </div>
+        <h1>HEARTBREAKER ARENA <span class="accent-3d">3D</span></h1>
+        <p class="subtitle">
+          <strong>Eliminator</strong>, <strong>Arnav</strong> &amp; <strong>Frostyy</strong> clash in 3D to win the crowns of <strong>Moon, Suzu, Biryani &amp; Oreo</strong>!
+        </p>
+      </header>
+
+      <!-- MODE TABS -->
+      <div class="mode-tabs" id="mode-tabs">
+        <button class="tab-btn active" data-mode="online">🌐 Online Multiplayer</button>
+        <button class="tab-btn" data-mode="solo">🤖 Solo vs AI</button>
+        <button class="tab-btn" data-mode="local2p">🎮 Local 2P Versus</button>
+      </div>
+
+      <!-- ONLINE SETUP PANEL -->
+      <section id="panel-online" class="panel active">
+        <div id="online-entry-view">
+          <div class="grid-two">
+            <div class="card">
+              <h3>Your Challenger</h3>
+              <label class="field-label">Player Name</label>
+              <input id="online-name" type="text" maxlength="18" placeholder="Enter your name" value="Warrior" />
+
+              <label class="field-label">Choose Fighter</label>
+              <div class="fighter-picker" id="online-fighter-picker"></div>
+
+              <label class="field-label">Battle Format &amp; Prize Queen</label>
+              <div class="inline-selects">
+                <select id="online-max-players">
+                  <option value="2">1v1 Duel (2 Fighters)</option>
+                  <option value="3" selected>3-Way Brawl (3 Fighters)</option>
+                </select>
+                <select id="online-target-girl">
+                  <option value="all">👑 All 4 Queens (Grand Crown)</option>
+                  <option value="moon">🌙 Fight for Moon</option>
+                  <option value="suzu">🔔 Fight for Suzu</option>
+                  <option value="biryani">👑 Fight for Biryani</option>
+                  <option value="oreo">✨ Fight for Oreo</option>
+                </select>
+              </div>
+
+              <button id="btn-create-room" class="btn-primary full">Create Online Room</button>
+              <div id="transport-badge" class="controls-box" style="margin-top:8px;text-align:center;">
+                Detecting multiplayer mode...
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Join a Room</h3>
+              <label class="field-label">Enter 4-Letter Room Code</label>
+              <div class="join-row">
+                <input id="join-code-input" type="text" maxlength="4" placeholder="ABCD" />
+                <button id="btn-join-code" class="btn-secondary">Join</button>
+              </div>
+
+              <div class="divider"><span>OR JOIN OPEN LOBBY</span></div>
+              <div id="open-rooms-list" class="rooms-list">
+                <div class="empty-note">No open rooms yet — create one or open another tab!</div>
+              </div>
+              <button id="btn-refresh-rooms" class="btn-ghost small">↻ Refresh Open Rooms</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- INSIDE ONLINE ROOM LOBBY -->
+        <div id="online-room-view" class="hidden">
+          <div class="room-banner">
+            <div>
+              <span class="room-label">ROOM CODE</span>
+              <span id="room-code-display" class="room-code">----</span>
+              <button id="btn-copy-code" class="btn-ghost small">Copy Code</button>
+              <button id="btn-copy-link" class="btn-secondary small">Copy Invite Link</button>
+            </div>
+            <div class="room-meta" id="room-meta-display"></div>
+            <button id="btn-leave-room" class="btn-danger small">Leave Room</button>
+          </div>
+
+          <div class="grid-two">
+            <div class="card">
+              <h3>Players in Room</h3>
+              <div id="room-players-list" class="players-list"></div>
+              <div class="room-actions" id="room-host-controls">
+                <label class="field-label">Host Settings — Prize Queen</label>
+                <div class="inline-selects">
+                  <select id="room-config-girl">
+                    <option value="all">👑 All 4 Queens</option>
+                    <option value="moon">🌙 Moon</option>
+                    <option value="suzu">🔔 Suzu</option>
+                    <option value="biryani">👑 Biryani</option>
+                    <option value="oreo">✨ Oreo</option>
+                  </select>
+                  <select id="room-config-size">
+                    <option value="2">1v1 (2 Max)</option>
+                    <option value="3">3-Way (3 Max)</option>
+                  </select>
+                </div>
+                <div class="btn-row">
+                  <button id="btn-start-online" class="btn-primary">Start Match</button>
+                  <button id="btn-start-with-bots" class="btn-secondary">Start + Fill CPU Bots</button>
+                </div>
+              </div>
+              <div id="room-guest-controls" class="hidden">
+                <button id="btn-toggle-ready" class="btn-primary full">Ready Up!</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Switch Your Fighter</h3>
+              <div class="fighter-picker" id="room-fighter-picker"></div>
+              <div class="controls-box">
+                <strong>Controls:</strong> Move `W A S D` · Jump `Space` · Light `F` · Heavy `G` · Block `H` · Dash `E` · Special `R`
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOLO VS AI PANEL -->
+      <section id="panel-solo" class="panel">
+        <div class="card">
+          <div class="grid-two">
+            <div>
+              <h3>Pick Your Fighter</h3>
+              <div class="fighter-picker" id="solo-fighter-picker"></div>
+            </div>
+            <div>
+              <h3>Match Setup</h3>
+              <label class="field-label">Arena Format</label>
+              <select id="solo-format">
+                <option value="3" selected>3-Way Brawl (Eliminator vs Arnav vs Frostyy)</option>
+                <option value="2">1v1 Championship Duel</option>
+              </select>
+
+              <label class="field-label">Fighting To Win</label>
+              <select id="solo-girl">
+                <option value="all">👑 All 4 Queens (Moon, Suzu, Biryani &amp; Oreo)</option>
+                <option value="moon">🌙 Moon — Celestial Empress</option>
+                <option value="suzu">🔔 Suzu — Sakura Idol</option>
+                <option value="biryani">👑 Biryani — Royal Spice Queen</option>
+                <option value="oreo">✨ Oreo — Velvet Star</option>
+              </select>
+
+              <div class="controls-box">
+                <strong>Controls:</strong><br />
+                Move: <code>W A S D</code> or <code>Arrows</code> · Jump: <code>Space</code><br />
+                Light: <code>F</code> · Heavy: <code>G</code> · Block: <code>H</code> · Dash: <code>E</code> · Special: <code>R</code>
+              </div>
+
+              <button id="btn-start-solo" class="btn-primary full">Enter 3D Arena!</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOCAL 2P PANEL -->
+      <section id="panel-local2p" class="panel">
+        <div class="card">
+          <div class="grid-two">
+            <div>
+              <h3>Player 1 Fighter</h3>
+              <div class="fighter-picker" id="local-p1-picker"></div>
+              <div class="controls-box">
+                <strong>P1:</strong> <code>W A S D</code> Move · <code>Space</code> Jump · <code>F</code> Light · <code>G</code> Heavy · <code>H</code> Block · <code>E</code> Dash · <code>R</code> Special
+              </div>
+            </div>
+            <div>
+              <h3>Player 2 Fighter</h3>
+              <div class="fighter-picker" id="local-p2-picker"></div>
+              <div class="controls-box">
+                <strong>P2:</strong> <code>Arrow Keys</code> Move · <code>Enter</code> Jump · <code>J</code> Light · <code>K</code> Heavy · <code>L</code> Block · <code>O</code> Dash · <code>U</code> Special
+              </div>
+            </div>
+          </div>
+          <div class="local-footer">
+            <select id="local-girl">
+              <option value="all">👑 Fight for All 4 Queens</option>
+              <option value="moon">🌙 Fight for Moon</option>
+              <option value="suzu">🔔 Fight for Suzu</option>
+              <option value="biryani">👑 Fight for Biryani</option>
+              <option value="oreo">✨ Fight for Oreo</option>
+            </select>
+            <button id="btn-start-local2p" class="btn-primary">Start 2-Player Battle!</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="menu-toast" class="toast hidden"></div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud-overlay" class="hidden">
+    <div class="hud-top">
+      <div id="hud-fighters" class="hud-fighters"></div>
+      <div class="hud-center-box">
+        <div id="hud-round" class="hud-round">ROUND 1</div>
+        <div id="hud-timer" class="hud-timer">75</div>
+        <div id="hud-queen-badge" class="hud-queen-badge">👑 ALL 4 QUEENS</div>
+      </div>
+    </div>
+
+    <div id="center-banner" class="center-banner hidden">FIGHT!</div>
+
+    <div class="hud-bottom">
+      <div class="hud-controls-tip" id="hud-controls-tip">
+        Move: WASD · Jump: Space · Light: F · Heavy: G · Block: H · Dash: E · Special (100%): R
+      </div>
+      <div class="hud-actions">
+        <button id="btn-mute" class="btn-ghost small">🔊 Sound</button>
+        <button id="btn-exit-match" class="btn-danger small">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH VICTORY OVERLAY -->
+  <div id="victory-overlay" class="overlay hidden">
+    <div class="victory-card">
+      <div id="victory-queen-badges" class="badge-row"></div>
+      <h2 id="victory-title">ARNAV CLAIMS VICTORY!</h2>
+      <p id="victory-quote" class="victory-quote"></p>
+      <div class="btn-row center">
+        <button id="btn-rematch" class="btn-primary">Rematch</button>
+        <button id="btn-victory-menu" class="btn-secondary">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
